@@ -215,19 +215,12 @@ void main() {
 			local quadVtxs = table()
 			for bit1 = 0,1 do	-- v texcoord
 				for bit0 = 0,1 do	-- u texcoord
-					local i2 = bit.bor(
-						bit.bxor(bit0, bit1, bit2),
-						bit.lshift(bit1, 1),
-						bit.lshift(bit2, 2)
-					)
+					local i2 = (bit0 ~ bit1 ~ bit2) | (bit1 << 1) | (bit2 << 2)
 					-- now rotate i2 by dim
-					local i = bit.band(7, bit.bor(
-						bit.lshift(i2, dim),
-						bit.rshift(i2, 3 - dim)
-					))
-					local x = bit.band(1, i)
-					local y = bit.band(1, bit.rshift(i, 1))
-					local z = bit.band(1, bit.rshift(i, 2))
+					local i = 7 & ((i2 << dim) | (i2 >> (3 - dim)))
+					local x = 1 & i
+					local y = 1 & (i >> 1)
+					local z = 1 & (i >> 2)
 					quadVtxs:insert{s*(x*2-1),s*(y*2-1),s*(z*2-1)}
 				end
 			end
@@ -383,7 +376,7 @@ end
 -- assumes the viewport and self.view is already set up
 function App:drawScene()
 	gl.glClearColor(self.bgcolor:unpack())
-	gl.glClear(bit.bor(gl.GL_COLOR_BUFFER_BIT, gl.GL_DEPTH_BUFFER_BIT))
+	gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
 
 	-- draw sky cube with no depth
 	-- TODO make it rotate with the orbit angle
@@ -425,7 +418,7 @@ function App:update()
 
 		-- draw supersample back to screen
 
-		gl.glClear(bit.bor(gl.GL_COLOR_BUFFER_BIT, gl.GL_DEPTH_BUFFER_BIT))
+		gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
 
 		self.updateFBOSceneObj.uniforms.projMat = self.fboProjMat.ptr
 		self.updateFBOSceneObj.texs[1]  = self.fboTex
